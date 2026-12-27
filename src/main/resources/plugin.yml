@@ -1,0 +1,32 @@
+name: TraincartsManual
+version: 1.6.2
+main: local.traincartsmanual.TraincartsManualPlugin
+api-version: '26.4'
+depend: [Train_Carts]
+authors: [Codex]
+commands:
+  tcm:
+    description: Opens the TrainCarts settings menu
+    usage: /tcm
+  tcmnav:
+    description: Opens the subway navigation menu
+    aliases: [네비]
+  tcmnavedit:
+    description: Manages navigation lines and stations
+    aliases: [네비수정]
+  tcmnavstart:
+    description: Starts guidance for the current trip
+    aliases: [길안내시작]
+  tcmnavstop:
+    description: Stops live guidance
+    aliases: [네비종료, 길안내종료]
+permissions:
+  traincartsmanual.drive:
+    description: Allows operating TrainCarts trains from an end seat
+    default: op
+  traincartsmanual.settings:
+    description: Allows changing the door animation settings
+    default: op
+  traincartsmanual.navigation.edit:
+    description: Allows editing owned navigation lines
+    default: op

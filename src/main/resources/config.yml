@@ -1,0 +1,51 @@
+driving:
+  power-profile-version: 3
+  # Speed added (blocks/tick) per server tick, up to the gear's propulsion limit.
+  power:
+    P1: 0.0012
+    P2: 0.0032
+    P3: 0.009
+    P4: 0.022
+    B1: 0.0008
+    B2: 0.0012
+    B3: 0.0025
+    B4: 0.0045
+    B5: 0.0075
+    B6: 0.012
+  # Percentage of the TrainCarts speed limit. P4 always uses 100%.
+  # B percentages apply only when reversing.
+  speed-percent:
+    P1: 25
+    P2: 50
+    P3: 75
+    B1: 5
+    B2: 12
+    B3: 30
+    B4: 40
+    B5: 50
+    B6: 60
+animations:
+  doors-open: doors_open
+  doors-close: doors_close
+  reverse-open-to-close: false
+  door-2:
+    doors-open: doors_open_2
+    doors-close: doors_close_2
+    reverse-open-to-close: false
+announcement:
+  # Applies to every sound registered in the announcement menu.
+  volume: 1.0
+  pitch: 1.0
+navigation:
+  station-radius: 40
+  vertical-radius: 12
+  announce-arrivals: true
+  # Optional resource pack sound IDs.
+  up-arrival-sound: ''
+  down-arrival-sound: ''
+  transfer-sound: ''
+  door-closing-sound: ''
+messages:
+  manual: '&a수동 운전 모드'
+  automatic: '&e자동 운전 모드'
+  permission: '&c운전 권한이 없습니다.'
