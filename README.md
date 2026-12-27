@@ -8,6 +8,8 @@ Paper 서버에 BKCommonLib와 TrainCarts를 설치한 뒤, GitHub 릴리즈의 
 
 소스를 빌드하려면 Java 25와 Maven이 필요합니다. 기본 경로는 프로젝트 바로 위 폴더의 `TrainCarts-2.0.6-SNAPSHOT-1789.jar`와 `BKCommonLib-2.0.7-SNAPSHOT-2116.jar`입니다. 해당 파일을 준비한 뒤 `mvn package`를 실행하세요. 다른 폴더에 있다면 `-Dtraincarts.jar=<절대 경로>`와 `-Dbkcommonlib.jar=<절대 경로>`로 지정할 수 있습니다. 결과는 `target/`에 생성됩니다.
 
+GitHub Actions는 `main`에 올라온 새 버전을 빌드해 `v버전` 릴리즈에 JAR를 게시합니다. 버전을 올릴 때는 `pom.xml`과 `src/main/resources/plugin.yml`의 버전을 같이 변경하세요.
+
 ## 조작
 
 TrainCarts 편성의 맨 앞 또는 맨 뒤 카트에서 바깥쪽 끝 좌석에 실제로 탑승한 운전 권한 보유자가 조작권을 갖습니다. 끝 카트 안의 객실 좌석이나 중간 카트로 이동하면 조작권이 해제되고 기존 핫바 아이템이 돌아옵니다. 모델에서 운전석을 직접 지정하려면 끝 카트의 해당 `SEAT` attachment 이름에 `tcm_driver`를 추가하세요. 이름을 지정한 카트에서는 지정된 좌석만 운전할 수 있습니다. 여러 좌석이 한 줄에만 있는 모델도 이 이름으로 운전석을 지정할 수 있습니다.

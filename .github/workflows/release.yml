@@ -1,0 +1,80 @@
+name: Publish TraincartsManual
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: traincartsmanual-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read release version
+        id: version
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $descriptor = Get-Content -LiteralPath src/main/resources/plugin.yml -Raw
+          if ($descriptor -notmatch '(?m)^version:[ \t]*(\d+\.\d+\.\d+)[ \t]*\r?$') {
+              throw 'Expected a release version in plugin.yml.'
+          }
+          $version = $Matches[1]
+          [xml]$pom = Get-Content -LiteralPath pom.xml -Raw
+          if ($pom.project.version -ne $version) { throw 'plugin.yml and pom.xml versions do not match.' }
+          "number=$version" >> $env:GITHUB_OUTPUT
+          $published = gh release list --limit 100 --json tagName,isDraft | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw 'Could not list releases.' }
+          $existing = $published | Where-Object tagName -eq "v$version"
+          if ($existing.isDraft) { throw "A draft for v$version already exists." }
+          if (-not $existing) { 'publish=true' >> $env:GITHUB_OUTPUT }
+
+      - uses: actions/setup-java@v5
+        if: steps.version.outputs.publish == 'true'
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Download pinned dependencies and build plugin
+        if: steps.version.outputs.publish == 'true'
+        shell: pwsh
+        run: |
+          function Get-PinnedJar($Url, $Filename, $ExpectedHash) {
+              $destination = Join-Path $env:RUNNER_TEMP $Filename
+              Invoke-WebRequest -Uri $Url -OutFile $destination -TimeoutSec 120
+              if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $ExpectedHash) {
+                  throw "Unexpected checksum for $Filename."
+              }
+              return $destination
+          }
+          $tc = Get-PinnedJar 'https://ci.mg-dev.eu/job/TrainCarts/1789/artifact/build/TrainCarts-2.0.6-SNAPSHOT-1789.jar' `
+              'TrainCarts-2.0.6-SNAPSHOT-1789.jar' '3081744E2BCA01949D94028A07868C690007D2C1150F71205BF0B76E1A179A29'
+          $bk = Get-PinnedJar 'https://ci.mg-dev.eu/job/BKCommonLib/2116/artifact/build/BKCommonLib-2.0.7-SNAPSHOT-2116.jar' `
+              'BKCommonLib-2.0.7-SNAPSHOT-2116.jar' 'B1B9A996EBC86C7D59792221731E0CFDB74AB725220A7CE91DF766BDF5A712EC'
+          mvn --batch-mode "-Dtraincarts.jar=$tc" "-Dbkcommonlib.jar=$bk" -DskipTests package
+          if ($LASTEXITCODE -ne 0) { throw 'Could not build the plugin.' }
+
+      - name: Publish release JAR
+        if: steps.version.outputs.publish == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ steps.version.outputs.number }}
+        run: |
+          $version = $env:RELEASE_VERSION
+          $artifact = "target/traincarts-manual-$version.jar"
+          if (-not (Test-Path -LiteralPath $artifact -PathType Leaf)) { throw "Missing $artifact." }
+          gh release create "v$version" $artifact --target $env:GITHUB_SHA `
+              --title "TraincartsManual $version" --notes "Paper 플러그인 빌드 $version" --generate-notes --latest
+          if ($LASTEXITCODE -ne 0) { throw 'Could not publish the plugin release.' }
